@@ -14,8 +14,9 @@
 <div class="row">
     <div class="col-md-2"></div>
     <div class="col-md-4">
-        <div class="card">
+        <div class="card h-100">
             <div class="card-header">Presensi Masuk</div>
+            <?php if ($cek_presensi < 1) : ?>
             <div class="card-body text-center">
                 <div class="fw-bold"><?= date('d F Y')?></div>
                 <div class="parent-clock">
@@ -25,10 +26,36 @@
                     <div>:</div>
                     <div id="detik-masuk"></div>
                 </div>
-                <form action="">
+                <form method="POST" action="<?= base_url('pegawai/presensi_masuk') ?>">
+                    <?php 
+                        if ($lokasi_presensi['zona_waktu'] == 'WIB') {
+                            date_default_timezone_set('Asia/Jakarta');
+                        } elseif ($lokasi_presensi['zona_waktu'] == 'WITA') {
+                            date_default_timezone_set('Asia/Makassar');
+                        } elseif ($lokasi_presensi['zona_waktu'] == 'WIT') {
+                            date_default_timezone_set('Asia/Jayapura');
+                        }
+                    ?>
+                    
+                    <input type="hidden" name="latitude_kantor" value="<?= $lokasi_presensi['latitude'] ?>">
+                    <input type="hidden" name="longitude_kantor" value="<?= $lokasi_presensi['longitude'] ?>">
+                    <input type="hidden" name="radius" value="<?= $lokasi_presensi['radius'] ?>">
+
+                    <input type="hidden" name="latitude_pegawai" id="latitude_pegawai">
+                    <input type="hidden" name="longitude_pegawai" id="longitude_pegawai">
+
+                    <input type="hidden" name="tanggal_masuk" value="<?= date('Y-m-d') ?>">
+                    <input type="hidden" name="jam_masuk" value="<?= date('H:i:s') ?>">
+                    <input type="hidden" name="id_pegawai" value="<?= session()->get('id_pegawai') ?>">
                     <button class="btn btn-primary mt-3">Masuk</button>
                 </form>
             </div>
+            <?php else : ?>
+                <div class="card-body text-center">
+                    <i class="lni lnis-check text-success" style="font-size: 50px;"></i>
+                    <h5 class="text-center">Anda sudah melakukan presensi masuk hari ini</h5>
+                </div>
+            <?php endif; ?>    
         </div>
     </div>
     <div class="col-md-4">
@@ -77,6 +104,21 @@
         }else {
             return waktu;
         }
+    }
+
+    getLocation();
+
+    function getLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(showPosition);
+        } else {
+            alert("Browser anda tidak mendukung geolocation");
+        }
+    }
+
+    function showPosition(position) {
+        document.getElementById('latitude_pegawai').value = position.coords.latitude;
+        document.getElementById('longitude_pegawai').value = position.coords.longitude;
     }
 </script>
 
