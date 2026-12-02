@@ -17,6 +17,13 @@
     <!-- ========== Tabler ICON ========= -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.52.0/tabler-icons.min.css" integrity="sha512-kxe1wzt8v4jfgaaE90BSLDiSLRCM/9DX4xpqSNEOYZxvQhOllZCxnE6qYqDhVCB4ypl+LWnWqdT3jq80H4YZ+g==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="https://cdn.lineicons.com/5.2/solid/lineicons.css" />
+    <!-- ===== Leaflet CSS ====== -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css">
+    <!-- ===== Leaflet JavaScript ====== -->
+    <script type="importmap">
+		  {"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"}}
+  	</script>
+    
   </head>
   <body>
     <!-- ======== Preloader =========== -->

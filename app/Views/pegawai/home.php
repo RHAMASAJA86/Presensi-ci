@@ -10,8 +10,13 @@
         font-weight: bold;
         justify-content: center;
     }
+    #map {
+        height: 500px;
+        width: 700px;
+        margin: auto;
+    }
 </style>
-<div class="row">
+<div class="row mb-3">
     <div class="col-md-2"></div>
     <div class="col-md-4">
         <div class="card h-100">
@@ -120,6 +125,8 @@
     <div class="col-md-2"></div>
 </div>
 
+<div id="map"></div>
+
 <script>
     function setText(id, value) {
         const el = document.getElementById(id);
@@ -164,6 +171,52 @@
     }
 
     getLocation();
+</script>
+
+<script type="module">
+    import { LeafletMap, TileLayer, Marker, Circle, Icon } from 'leaflet';
+
+    const lat    = <?= (float) $lokasi_presensi['latitude'] ?>;
+    const lng    = <?= (float) $lokasi_presensi['longitude'] ?>;
+    const radius = <?= (float) $lokasi_presensi['radius'] ?>;
+
+    // [Cara 1] minZoom: peta tidak bisa diperkecil terlalu jauh
+    const map = new LeafletMap('map', { minZoom: 15 }).setView([lat, lng], 17);
+
+    new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    // [Cara 2] ukuran icon mengikuti level zoom (menggantikan const gedungIcon yang lama)
+    function buatIcon(zoom) {
+        const s = Math.max(40, Math.min(80, (zoom - 12) * 10)); // ukuran 40 - 80 px
+        return new Icon({
+            iconUrl: '<?= base_url('assets/images/gedung.png') ?>',
+            iconSize:    [s, s],
+            iconAnchor:  [s / 2, s],
+            popupAnchor: [0, -s]
+        });
+    }
+
+    const marker = new Marker([lat, lng], { icon: buatIcon(17) }).addTo(map);
+    marker.bindPopup(
+        '<b><?= esc($lokasi_presensi['nama_lokasi'], 'js') ?></b><br>' +
+        '<?= esc($lokasi_presensi['alamat_lokasi'], 'js') ?>'
+    ).openPopup();
+
+    // Saat zoom berubah, ukuran icon ikut menyesuaikan
+    map.on('zoomend', () => {
+        marker.setIcon(buatIcon(map.getZoom()));
+    });
+
+    const circle = new Circle([lat, lng], {
+        color: 'red',
+        fillColor: '#f03',
+        fillOpacity: 0.5,
+        radius: radius
+    }).addTo(map);
+    circle.bindPopup('Radius presensi: ' + radius + ' meter');
 </script>
 
 <?= $this->endSection() ?>
