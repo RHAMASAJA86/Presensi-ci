@@ -71,7 +71,7 @@
             <?php if (!$sudah_masuk) : ?>
                 <!-- Kondisi 1: belum presensi masuk -->
                 <div class="card-body text-center">
-                    <h5 class="text-muted mt-4">Anda belum melakukan presensi masuk hari ini</h5>
+                    <h5 class="text-muted ">Anda belum melakukan presensi masuk hari ini</h5>
                 </div>
 
             <?php elseif ($sudah_keluar) : ?>
