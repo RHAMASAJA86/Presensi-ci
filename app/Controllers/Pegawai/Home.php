@@ -20,7 +20,8 @@ class Home extends BaseController
         $data = [
             'title' => 'Home',
             'lokasi_presensi' => $lokasi_presensi->where('id', $pegawai['lokasi_presensi'])->first(),
-            'cek_presensi' => $presensi_model->where('id_pegawai', $id_pegawai)->where('tanggal_masuk', date('Y-m-d'))->countAllResults()
+            'cek_presensi' => $presensi_model->where('id_pegawai', $id_pegawai)->where('tanggal_masuk', date('Y-m-d'))->countAllResults(),
+            'ambil_presensi_masuk' => $presensi_model->where('id_pegawai', $id_pegawai)->where('tanggal_masuk', date('Y-m-d'))->first()
         ];
         return view('pegawai/home', $data);
     }
@@ -76,6 +77,60 @@ class Home extends BaseController
         ]);   
         
         session()->setFlashdata('berhasil', 'Presensi masuk berhasil');
+        
+        return redirect()->to(base_url('pegawai/home'));
+    }
+
+    function presensi_keluar($id)
+    {
+        $latitude_pegawai = (float) $this->request->getPost('latitude_pegawai');
+        $latitude_kantor = (float) $this->request->getPost('latitude_kantor');
+        $radius = $this->request->getPost('radius');
+
+        $jarak = sin(deg2rad($latitude_pegawai)) * sin(deg2rad($latitude_kantor)) + cos(deg2rad($latitude_pegawai)) * cos(deg2rad($latitude_kantor));
+        $jarak = acos($jarak);
+        $jarak = rad2deg($jarak);
+        $mil = $jarak * 60 * 1.1515;
+        $km = $mil * 1.609344;
+        $jarakmeter = floor( $km * 1000);
+        
+        if ($jarakmeter > $radius) {
+            session()->setFlashdata('gagal', 'presensi gagal, lokasi anda berada di luar radius kantor');
+            return redirect()->to(base_url('pegawai/home'));
+        } else {
+            $data = [
+                'title' => 'Ambil Foto Selfie',
+                'id_presensi' => $id,
+                'tanggal_keluar' => $this->request->getPost('tanggal_keluar'),
+                'jam_keluar' => $this->request->getPost('jam_keluar')
+            ];
+            return view('pegawai/ambil_foto_keluar', $data);
+        }
+    }
+
+    public function presensi_keluar_aksi($id)
+    {
+        $request = \Config\Services::request();
+        $tanggal_keluar = $request->getPost('tanggal_keluar');
+        $jam_keluar = $request->getPost('jam_keluar');
+        $foto_keluar = $request->getPost('foto_keluar');
+        $foto_keluar = $request->getPost('foto_keluar');
+        
+        $foto_keluar = str_replace('data:image/jpeg;base64,', '', $foto_keluar);
+        $foto_keluar = base64_decode($foto_keluar);
+
+        $foto_dir = 'uploads/' . $id . '_' . time() . '.jpg';
+        $nama_foto = $id . '_' . time() . '.jpg';
+        file_put_contents($foto_dir, $foto_keluar);
+
+        $presensi_model = new PresensiModel();
+        $presensi_model->update($id, [
+            'tanggal_keluar' => $tanggal_keluar,
+            'jam_keluar' => $jam_keluar,
+            'foto_keluar' => $nama_foto
+        ]);   
+        
+        session()->setFlashdata('berhasil', 'Presensi keluar berhasil');
         
         return redirect()->to(base_url('pegawai/home'));
     }
