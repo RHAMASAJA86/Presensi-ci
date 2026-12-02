@@ -16,6 +16,7 @@
 
     <!-- ========== Tabler ICON ========= -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.52.0/tabler-icons.min.css" integrity="sha512-kxe1wzt8v4jfgaaE90BSLDiSLRCM/9DX4xpqSNEOYZxvQhOllZCxnE6qYqDhVCB4ypl+LWnWqdT3jq80H4YZ+g==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="https://cdn.lineicons.com/5.2/solid/lineicons.css" />
   </head>
   <body>
     <!-- ======== Preloader =========== -->
@@ -207,5 +208,24 @@
     <script src="<?= base_url('assets/js/jvectormap.min.js') ?>"></script>
     <script src="<?= base_url('assets/js/polyfill.js') ?>"></script>
     <script src="<?= base_url('assets/js/main.js') ?>"></script>
+
+    <!-- ==== jquery ==== -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.1.0/jquery.min.js" integrity="sha512-LAwtVcZXPhBWVFQr9JK27ozsjKIZWJ6Y811gxInOV82L55pvK12upCcTye8dhlVJ5iIllnd4LO0zq9Ue80vxbQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <!-- ===== sweetalert ====== -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+      // sweetalert berhasil
+      $(function() {
+        <?php if(session()-> has('gagal')) { ?>
+        Swal.fire({
+          icon: "error",
+          title: "Oops...",
+          text: "<?= session()->getFlashdata('gagal') ?>",
+        });
+        <?php } ?>
+      });
+    </script>
   </body>
 </html>
