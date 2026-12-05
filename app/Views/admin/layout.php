@@ -98,7 +98,7 @@
                 <a href="<?= base_url('admin/rekap_harian') ?>">Rekap Harian</a>
               </li>
               <li>
-                <a href="index.html">Rekap Bulanan</a>
+                <a href="<?= base_url('admin/rekap_bulanan') ?>">Rekap Bulanan</a>
               </li>
             </ul>
           </li>
